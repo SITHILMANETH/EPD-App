@@ -15,6 +15,7 @@ pm2100/                 Application package
   excel_export.py       Persistent workbook log
   config.json           Recognition calibration
 tests/                  Automated tests
+Input_Images/           Local folder linked to batch image processing
 run_app.bat             Start the Streamlit interface
 run_desktop_app.bat     Start the desktop interface
 build_standalone.bat    Build the Windows executable
@@ -53,6 +54,10 @@ dropped onto its drop box or selected with **Add Images**. It shows the complete
 Excel history and provides buttons to open the workbook and data folder. Enter
 one or more recipient addresses in the email field to send the current workbook
 through the locally signed-in Microsoft Outlook account.
+
+Images can also be copied into `Input_Images/`. Click **Open Image Folder** to
+open it or **Process Image Folder** to process every supported image it contains.
+Packaged applications use `PM2100_Data/Input_Images` beside the executable.
 
 To make a single Windows executable, run `build_standalone.bat`. The finished
 file is `dist/PM2100_Meter_Reader.exe`. When launched, it keeps the workbook and

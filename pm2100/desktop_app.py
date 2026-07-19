@@ -33,10 +33,19 @@ def data_folder() -> Path:
     return Path(__file__).resolve().parents[1] / "output"
 
 
+def input_image_folder() -> Path:
+    """Return the folder watched for images added outside the application."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent / "PM2100_Data" / "Input_Images"
+    return Path(__file__).resolve().parents[1] / "Input_Images"
+
+
 class MeterReaderApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.output = data_folder()
+        self.image_folder = input_image_folder()
+        self.image_folder.mkdir(parents=True, exist_ok=True)
         self.workbook = self.output / "meter_readings.xlsx"
         self.config = load_config(resource_path("config.json"))
         self.pending: list[tuple[Path, str | None]] = []
@@ -68,9 +77,13 @@ class MeterReaderApp:
         controls.pack(fill="x", pady=10)
         self.add_button = ttk.Button(controls, text="Add Images", command=self.choose_images)
         self.add_button.pack(side="left")
+        ttk.Button(controls, text="Process Image Folder", command=self.process_image_folder).pack(
+            side="left", padx=(8, 0)
+        )
         ttk.Button(controls, text="Retake Selected", command=self.retake_selected).pack(side="left", padx=(8, 0))
         ttk.Button(controls, text="Open Excel", command=self.open_excel).pack(side="left", padx=8)
         ttk.Button(controls, text="Open Data Folder", command=self.open_folder).pack(side="left")
+        ttk.Button(controls, text="Open Image Folder", command=self.open_image_folder).pack(side="left", padx=(8, 0))
         ttk.Button(controls, text="Refresh", command=self.refresh_table).pack(side="right")
 
         email_frame = ttk.Frame(frame)
@@ -108,6 +121,19 @@ class MeterReaderApp:
 
     def _on_drop(self, event: object) -> None:
         self.add_paths([Path(name) for name in self.root.tk.splitlist(event.data)])
+
+    def process_image_folder(self) -> None:
+        images = sorted(
+            path for path in self.image_folder.iterdir()
+            if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS
+        )
+        if not images:
+            messagebox.showinfo(
+                "No images",
+                f"Add JPG, PNG, BMP, or TIFF images to:\n\n{self.image_folder}",
+            )
+            return
+        self.add_paths(images)
 
     def add_paths(self, paths: list[Path]) -> None:
         images = [p for p in paths if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS]
@@ -229,6 +255,10 @@ class MeterReaderApp:
     def open_folder(self) -> None:
         self.output.mkdir(parents=True, exist_ok=True)
         os.startfile(self.output)
+
+    def open_image_folder(self) -> None:
+        self.image_folder.mkdir(parents=True, exist_ok=True)
+        os.startfile(self.image_folder)
 
     def email_data(self) -> None:
         recipient = self.email_address.get().strip()
