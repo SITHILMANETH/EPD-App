@@ -10,7 +10,7 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -81,6 +81,7 @@ class MeterReaderApp:
             side="left", padx=(8, 0)
         )
         ttk.Button(controls, text="Retake Selected", command=self.retake_selected).pack(side="left", padx=(8, 0))
+        ttk.Button(controls, text="Verify Reading", command=self.verify_selected).pack(side="left", padx=(8, 0))
         ttk.Button(controls, text="Open Excel", command=self.open_excel).pack(side="left", padx=8)
         ttk.Button(controls, text="Open Data Folder", command=self.open_folder).pack(side="left")
         ttk.Button(controls, text="Open Image Folder", command=self.open_image_folder).pack(side="left", padx=(8, 0))
@@ -170,6 +171,48 @@ class MeterReaderApp:
             self.processing = True
             self.add_button.configure(state="disabled")
             threading.Thread(target=self._process_pending, daemon=True).start()
+
+    def verify_selected(self) -> None:
+        """Allow an operator to confirm or correct a selected OCR result."""
+        selected = self.table.selection()
+        if not selected:
+            messagebox.showinfo("Select a row", "Select a reading row first.")
+            return
+        item = selected[0]
+        values = self.table.item(item, "values")
+        current = values[2] if len(values) > 2 else ""
+        entered = simpledialog.askstring(
+            "Verify meter reading",
+            "Enter the reading exactly as shown on the meter (kWh):",
+            initialvalue=current,
+            parent=self.root,
+        )
+        if entered is None:
+            return
+        entered = entered.strip().replace(",", "")
+        if not re.fullmatch(r"\d+(?:\.\d+)?", entered):
+            messagebox.showwarning("Invalid reading", "Enter digits with at most one decimal point.")
+            return
+        reading = float(entered)
+        if not self.config["value_min"] <= reading <= self.config["value_max"]:
+            messagebox.showwarning("Invalid reading", "The reading is outside the configured range.")
+            return
+        image_name = values[1] if len(values) > 1 else "Manually verified"
+        result = {
+            "success": True,
+            "reading_kwh": reading,
+            "confidence": 1.0,
+            "kwh_indicator_active": True,
+            "warnings": ["Operator manually verified the reading"],
+            "status": "Manually verified",
+        }
+        try:
+            record_excel(result, image_name, self.row_ids[item], self.workbook)
+        except PermissionError:
+            messagebox.showerror("Excel file open", "Close meter_readings.xlsx and try again.")
+            return
+        self.refresh_table()
+        self.status.set(f"Manually verified {reading:.3f} kWh")
 
     def _process_pending(self) -> None:
         batch = self.pending[:]

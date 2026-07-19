@@ -35,5 +35,7 @@
   "value_min": 0.0,
   "value_max": 999999999.999,
   "max_increase": 10000.0,
-  "minimum_confidence": 0.60
+  "minimum_confidence": 0.60,
+  "minimum_blur_score": 40.0,
+  "maximum_overexposed_fraction": 0.55
 }

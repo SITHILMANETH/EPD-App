@@ -30,3 +30,12 @@ def test_same_image_updates_existing_row(tmp_path: Path) -> None:
     assert len(rows) == 1
     assert rows[0]["Image name"] == "renamed.jpg"
     assert rows[0]["Reading (kWh)"] == 42.0
+
+
+def test_manual_status_is_preserved(tmp_path: Path) -> None:
+    workbook = tmp_path / "readings.xlsx"
+    record_excel(
+        {"success": True, "reading_kwh": 12.3, "status": "Manually verified", "warnings": []},
+        "meter.jpg", "meter-id", workbook,
+    )
+    assert read_excel_rows(workbook)[0]["Status"] == "Manually verified"

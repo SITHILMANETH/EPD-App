@@ -21,6 +21,25 @@ IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
 RETAKE_MESSAGE = "Retake photo: kWh value could not be captured clearly."
 
 
+def assess_image_quality(image: np.ndarray, config: dict[str, Any]) -> tuple[bool, dict[str, float], list[str]]:
+    """Reject severely blurred or overexposed source photographs."""
+    scale = min(1.0, 1000.0 / max(image.shape[:2]))
+    preview = cv2.resize(image, None, fx=scale, fy=scale) if scale < 1 else image
+    gray = cv2.cvtColor(preview, cv2.COLOR_BGR2GRAY)
+    blur_score = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    overexposed_fraction = float(np.mean(gray >= 250))
+    warnings: list[str] = []
+    if blur_score < config.get("minimum_blur_score", 40.0):
+        warnings.append("Photo is too blurred; hold the camera steady and tap the display to focus")
+    if overexposed_fraction > config.get("maximum_overexposed_fraction", 0.55):
+        warnings.append("Photo is overexposed; turn off flash and avoid direct glare")
+    metrics = {
+        "blur_score": round(blur_score, 1),
+        "overexposed_fraction": round(overexposed_fraction, 3),
+    }
+    return not warnings, metrics, warnings
+
+
 def load_config(path: Path) -> dict[str, Any]:
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
@@ -61,6 +80,7 @@ def process(image_path: Path, config: dict[str, Any], output: Path, previous: fl
     image = cv2.imread(str(image_path))
     if image is None:
         raise FileNotFoundError(f"Cannot load image: {image_path}")
+    quality_ok, quality_metrics, quality_warnings = assess_image_quality(image, config)
     debug = output / "debug" / image_path.stem if separate_debug else output / "debug"
     detection = detect_display(image, config)
     write_image(debug / "01_detected_display_crop.jpg", detection.crop)
@@ -108,7 +128,7 @@ def process(image_path: Path, config: dict[str, Any], output: Path, previous: fl
     raw, value = parse_reading(raw_rows)
     validation = validate_reading(raw, value, previous, config)
     indicator, indicator_conf = check_indicator(image, config)
-    warnings = list(validation.warnings)
+    warnings = quality_warnings + list(validation.warnings)
     if indicator is not True:
         warnings.append("kWh indicator could not be confirmed" if indicator is None else "kWh indicator is not active")
     total_digits = sum(c.isdigit() or c == "?" for c in raw)
@@ -117,11 +137,12 @@ def process(image_path: Path, config: dict[str, Any], output: Path, previous: fl
     decimal_quality = float(np.mean(decimal_confidences)) if "." in raw and decimal_confidences else (0.7 if "." not in raw else 0.0)
     confidence = 0.40*segment_quality + 0.25*recognized_fraction + 0.15*row_result.quality + 0.10*decimal_quality + 0.10*validation.score
     confidence = round(float(confidence), 3)
-    success = validation.valid and indicator is not False and confidence >= config["minimum_confidence"]
+    success = quality_ok and validation.valid and indicator is not False and confidence >= config["minimum_confidence"]
     if confidence < config["minimum_confidence"]:
         warnings.append("Confidence below configured minimum")
     result = {"success": success, "reading_kwh": value if success else None, "raw_rows": raw_rows,
               "kwh_indicator_active": indicator, "confidence": confidence, "warnings": warnings,
+              "quality": quality_metrics,
               "message": "kWh reading captured." if success else RETAKE_MESSAGE}
     if success:
         append_csv(result, image_path, output)

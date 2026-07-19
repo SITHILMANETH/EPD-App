@@ -53,7 +53,7 @@ def record_excel(
         "Timestamp (UTC)": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "Image name": image_name,
         "Reading (kWh)": result.get("reading_kwh"),
-        "Status": "Captured" if result.get("success") else "Retake required",
+        "Status": result.get("status") or ("Captured" if result.get("success") else "Retake required"),
         "Confidence": result.get("confidence", 0.0),
         "kWh indicator active": result.get("kwh_indicator_active"),
         "Warnings": " | ".join(result.get("warnings", [])),

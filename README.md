@@ -59,6 +59,11 @@ Images can also be copied into `Input_Images/`. Click **Open Image Folder** to
 open it or **Process Image Folder** to process every supported image it contains.
 Packaged applications use `PM2100_Data/Input_Images` beside the executable.
 
+The app rejects severely blurred or overexposed photographs with a specific
+retake reason. Select any result and click **Verify Reading** to confirm or
+correct it before it is used operationally; manually confirmed rows are marked
+`Manually verified` in Excel.
+
 To make a single Windows executable, run `build_standalone.bat`. The finished
 file is `dist/PM2100_Meter_Reader.exe`. When launched, it keeps the workbook and
 debug data in a `PM2100_Data` folder beside the executable.
