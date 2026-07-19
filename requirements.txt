@@ -1,0 +1,6 @@
+opencv-python>=4.8
+numpy>=1.26
+pytest>=8.0
+streamlit>=1.36
+openpyxl>=3.1
+tkinterdnd2>=0.4.3

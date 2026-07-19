@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Application output and private operational data
+output*/
+PM2100_Data/
+*.xlsx
+*.csv
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tif
+*.tiff
+
+# Credentials and local authorization
+client_secret*.json
+credentials*.json
+token*.json
+.env
+
+# Packaged builds
+build/
+dist/
+*.spec
+*.exe
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
