@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from excel_export import read_excel_rows, record_excel
+from pm2100.excel_export import read_excel_rows, record_excel
 
 
 def test_records_success_and_failure(tmp_path: Path) -> None:

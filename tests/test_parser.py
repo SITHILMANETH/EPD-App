@@ -1,4 +1,4 @@
-from reading_parser import concatenate_rows, parse_reading
+from pm2100.reading_parser import concatenate_rows, parse_reading
 
 
 def test_row_concatenation_and_decimal() -> None:

@@ -1,4 +1,4 @@
-from seven_segment import SEGMENT_DIGITS, tuple_to_digit
+from pm2100.seven_segment import SEGMENT_DIGITS, tuple_to_digit
 
 
 def test_all_digit_mappings() -> None:

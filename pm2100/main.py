@@ -9,11 +9,11 @@ from typing import Any
 import cv2
 import numpy as np
 
-from detector import detect_display, four_point_transform, normalized_roi
-from preprocessing import red_mask, find_rows
-from reading_parser import parse_reading
-from seven_segment import recognize_row
-from validation import validate_reading
+from pm2100.detector import detect_display, four_point_transform, normalized_roi
+from pm2100.preprocessing import red_mask, find_rows
+from pm2100.reading_parser import parse_reading
+from pm2100.seven_segment import recognize_row
+from pm2100.validation import validate_reading
 
 
 ROOT = Path(__file__).resolve().parent
@@ -134,7 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Image file or folder containing meter images")
     parser.add_argument("--previous-reading", type=float)
     parser.add_argument("--config", type=Path, default=ROOT / "config.json")
-    parser.add_argument("--output", type=Path, default=ROOT / "output")
+    parser.add_argument("--output", type=Path, default=ROOT.parent / "output")
     parser.add_argument("--calibrate", action="store_true")
     return parser
 

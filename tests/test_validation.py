@@ -1,4 +1,4 @@
-from validation import validate_reading
+from pm2100.validation import validate_reading
 
 CONFIG = {"expected_digit_count": 9, "value_min": 0.0, "value_max": 1e9, "max_increase": 10000.0}
 

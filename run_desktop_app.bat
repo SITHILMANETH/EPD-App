@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-python desktop_app.py
+python -m pm2100
 if errorlevel 1 pause

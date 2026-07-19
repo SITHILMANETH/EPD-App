@@ -2,6 +2,24 @@
 
 An OpenCV prototype for Schneider Electric EasyLogic PM2100 photographs. It extracts red LED pixels in HSV, separates the three display rows, groups illuminated segments into digits, applies deterministic seven-segment logic, detects decimal dots, joins rows, validates the cumulative value, and emits JSON. It does not use Tesseract or a neural-network probability.
 
+## Project structure
+
+```text
+pm2100/                 Application package
+  app.py                Streamlit interface
+  desktop_app.py        Standalone Windows interface
+  main.py               OCR pipeline and command-line interface
+  detector.py           Display localization
+  preprocessing.py      Red LED and row extraction
+  seven_segment.py      Digit recognition
+  excel_export.py       Persistent workbook log
+  config.json           Recognition calibration
+tests/                  Automated tests
+run_app.bat             Start the Streamlit interface
+run_desktop_app.bat     Start the desktop interface
+build_standalone.bat    Build the Windows executable
+```
+
 ## Setup (Python 3.11+)
 
 From this directory on Windows PowerShell:
@@ -19,7 +37,7 @@ Put photographs in `samples/`; an example photograph is already copied to `sampl
 Install the requirements, then double-click `run_app.bat` or run:
 
 ```powershell
-python -m streamlit run app.py
+python -m streamlit run pm2100/app.py
 ```
 
 Drop one or more panel images into the page. Every image is logged in
@@ -43,9 +61,9 @@ debug data in a `PM2100_Data` folder beside the executable.
 ## Recognition
 
 ```powershell
-python main.py --image samples/meter_01.jpg
-python main.py --image samples/meter_01.jpg --previous-reading 639600.000
-python main.py --image samples
+python -m pm2100.main --image samples/meter_01.jpg
+python -m pm2100.main --image samples/meter_01.jpg --previous-reading 639600.000
+python -m pm2100.main --image samples
 ```
 
 Pass either one image or a folder. Folder mode processes every supported image in that folder and reports captured and retake-required counts. The program prints `Retake photo: kWh value could not be captured clearly.` for an unreadable image. A successful reading is appended to `output/readings.csv`. Every attempt saves intermediate images under `output/debug/`; failed and low-confidence attempts are never written as successful readings.
@@ -53,10 +71,10 @@ Pass either one image or a folder. Folder mode processes every supported image i
 ## Calibration
 
 ```powershell
-python main.py --image samples/meter_01.jpg --calibrate
+python -m pm2100.main --image samples/meter_01.jpg --calibrate
 ```
 
-Inspect `output/debug/calibration_roi.jpg`, `calibration_mask_rows.png`, row-box images, and per-digit segment overlays. Edit `config.json` and repeat. Important settings are:
+Inspect `output/debug/calibration_roi.jpg`, `calibration_mask_rows.png`, row-box images, and per-digit segment overlays. Edit `pm2100/config.json` and repeat. Important settings are:
 
 - `display_roi`: normalized `[left, top, right, bottom]` fallback ROI. Automatic quadrilateral detection is tried first.
 - `hsv_lower_red_1` / `hsv_upper_red_1` and the corresponding range `2`: OpenCV HSV bounds for red.

@@ -18,8 +18,8 @@ except ImportError:
     DND_FILES = None
     TkinterDnD = None
 
-from excel_export import read_excel_rows, record_excel
-from main import IMAGE_EXTENSIONS, RETAKE_MESSAGE, load_config, process
+from pm2100.excel_export import read_excel_rows, record_excel
+from pm2100.main import IMAGE_EXTENSIONS, RETAKE_MESSAGE, load_config, process
 
 
 def resource_path(name: str) -> Path:
@@ -30,7 +30,7 @@ def resource_path(name: str) -> Path:
 def data_folder() -> Path:
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent / "PM2100_Data"
-    return Path(__file__).resolve().parent / "output"
+    return Path(__file__).resolve().parents[1] / "output"
 
 
 class MeterReaderApp:

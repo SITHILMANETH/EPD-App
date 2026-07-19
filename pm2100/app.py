@@ -7,11 +7,11 @@ import tempfile
 
 import streamlit as st
 
-from excel_export import read_excel_rows, record_excel
-from main import RETAKE_MESSAGE, ROOT, load_config, process
+from pm2100.excel_export import read_excel_rows, record_excel
+from pm2100.main import RETAKE_MESSAGE, ROOT, load_config, process
 
 
-OUTPUT = ROOT / "output"
+OUTPUT = ROOT.parent / "output"
 WORKBOOK = OUTPUT / "meter_readings.xlsx"
 
 st.set_page_config(page_title="Panel Meter Reader", page_icon="⚡", layout="centered")
